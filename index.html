@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>
+window.contextInfo = {"files":[],"materials":[],"crafts":[]};
+// 处理锚点链接跳转（srcDoc iframe 中锚点链接默认行为不正确）
+document.addEventListener('click', function(e) {
+  var anchor = e.target.closest('a');
+  if (anchor) {
+    var href = anchor.getAttribute('href');
+    if (href && href.startsWith('#')) {
+      e.preventDefault();
+      var targetId = href.slice(1);
+      var target = document.getElementById(targetId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }
+});
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>周末交换实验</title>
+<style>
+:root{--cream:#f8f6ea;--brown:#6b4a2b;--brown2:#8a6a4a;--teal:#f8df72;--tealbg:#fdf3c4;--pink:#f6a0ae;--pinkd:#e0607e;--green:#f8df72;--white:#fffefb;--line:#cdb98f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#e9e6d3;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;color:var(--brown)}
+#app{position:relative;max-width:430px;height:100vh;height:100dvh;margin:0 auto;background:var(--cream);overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.12)}
+#app::before{content:"";position:absolute;inset:0;opacity:.55;pointer-events:none;
+background-image:radial-gradient(ellipse 22px 34px at 30px 30px,#e3ede1 60%,transparent 62%),radial-gradient(ellipse 22px 34px at 90px 90px,#e8efe0 60%,transparent 62%);background-size:120px 120px;transform:rotate(0)}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:22px 20px 140px;opacity:0;pointer-events:none;transform:translateY(16px);transition:.35s}
+.screen.on{opacity:1;pointer-events:auto;transform:none}
+.card{background:var(--white);border-radius:26px;padding:18px;box-shadow:0 4px 0 #e8dfc4,0 8px 20px rgba(160,140,90,.15);border:2px solid #fbf3d8;position:relative}
+h1,h2,h3{margin:0}
+.q{font-size:22px;font-weight:800;line-height:1.45;margin:20px 4px 14px}
+.sub{font-size:14px;color:var(--brown2);margin:0 4px 14px;line-height:1.6}
+/* progress */
+.prog{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px}
+.prog .tag{background:var(--teal);color:#fff;border-radius:20px;padding:4px 14px;font-size:14px}
+.bar{height:22px;border-radius:14px;background:#e9e4cf;border:3px solid #ece5c9;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,#f8df72 0 10px,#fbe98f 10px 20px);border-radius:12px;transition:width .5s}
+/* buttons */
+.btn{border:none;font:inherit;font-weight:800;font-size:18px;color:var(--brown);background:var(--white);border-radius:30px;padding:16px;width:100%;box-shadow:0 5px 0 #c8b7aa,0 8px 12px rgba(0,0,0,.08);cursor:pointer;transition:.12s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c8b7aa}
+.btn.main{background:var(--teal);color:var(--brown);box-shadow:0 5px 0 #d4b73f,0 8px 12px rgba(0,0,0,.08)}
+.btn.main:active{box-shadow:0 1px 0 #d4b73f}
+.prog .tag{color:var(--brown)!important}
+#s5,#s6,#s7{padding-bottom:50px}
+.cert{overflow:hidden}.sec img{max-height:none;height:auto;display:block}
+.foot.flow{position:static;background:none;padding:22px 0 8px;margin-top:6px}
+#s4{padding-bottom:50px}
+.house{width:190px;height:150px;margin-bottom:18px;animation:bob 4s ease-in-out infinite}
+@media(min-width:768px){#app{max-width:520px}.screen{padding-left:28px;padding-right:28px}}
+.btn.pk{background:var(--pink);color:#fff;box-shadow:0 5px 0 var(--pinkd)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:14px 20px 26px;display:flex;gap:14px;z-index:5;background:linear-gradient(transparent,var(--cream) 35%)}
+.foot .btn{flex:1}
+/* fields */
+label{display:block;font-weight:800;font-size:15px;margin:14px 4px 6px}
+.inp,textarea,select{width:100%;font:inherit;font-size:16px;color:var(--brown);background:#fbf3d9;border:3px solid #b79e6b;border-radius:22px;padding:13px 16px;outline:none;box-shadow:inset 0 2px 0 rgba(0,0,0,.05)}
+textarea{resize:none;border-radius:20px;line-height:1.6}
+.inp:focus,textarea:focus,select:focus{border-color:var(--teal)}
+.seg{display:flex;gap:10px}.seg button{flex:1;font:inherit;font-weight:700;border:3px solid #e6dcb8;background:#fff;border-radius:20px;padding:11px;color:var(--brown);cursor:pointer}
+.seg button.on{background:var(--tealbg);border-color:var(--teal)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* welcome */
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100%;padding-bottom:180px}
+.passport{width:84px;height:116px;background:#4d3a2c;border-radius:10px 22px 22px 10px;position:relative;margin-bottom:26px;box-shadow:0 6px 0 #e8dfc4}
+.passport b{position:absolute;left:50%;top:16px;margin-left:-26px;width:52px;height:52px;border-radius:50%;background:#fff3c4;border:7px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:22px}
+.passport i{position:absolute;left:16px;right:16px;height:9px;border-radius:5px;background:var(--green)}
+.ribbon{position:relative;background:var(--pink);color:#fff;font-size:26px;font-weight:900;padding:10px 38px;border-radius:8px;margin:0 20px;text-shadow:0 2px 0 rgba(0,0,0,.08)}
+.ribbon::before,.ribbon::after{content:"";position:absolute;top:14px;width:36px;height:100%;background:var(--pinkd);z-index:-1}
+.ribbon::before{left:-24px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
+.ribbon::after{right:-24px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+.welcome h2{font-size:24px;line-height:1.5;margin:24px 0 8px;font-weight:900}
+.welcome p{font-size:14px;color:var(--brown2);margin:0 0 22px;line-height:1.7;padding:0 10px}
+.hint{color:#b3a98f;font-size:14px;margin-top:16px}
+/* decor */
+.trees{position:absolute;left:0;right:0;bottom:0;height:86px;pointer-events:none;z-index:1;display:flex;justify-content:space-around;align-items:flex-end;padding-bottom:6px;background:linear-gradient(transparent,var(--cream) 90%)}
+.trees svg{width:36px;height:42px}
+.wave{position:absolute;left:0;right:0;bottom:0;height:70px;pointer-events:none;z-index:1;overflow:hidden}
+.wave div{position:absolute;bottom:0;left:-10%;width:120%;height:46px;background:#7fd0e6;border-radius:50% 50% 0 0/100% 100% 0 0;animation:sway 4s ease-in-out infinite alternate}
+.boat{position:absolute;bottom:34px;font-size:30px;animation:bob 3s ease-in-out infinite;left:48%}
+@keyframes sway{to{transform:translateX(3%)}}@keyframes bob{50%{transform:translateY(-6px) rotate(5deg)}}
+.leaf{position:absolute;font-size:22px;pointer-events:none;animation:fall 9s linear infinite;z-index:0;opacity:.8}
+@keyframes fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(105vh) rotate(360deg)}}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:inherit;font-weight:700;font-size:15px;background:#fff;border:3px solid #e6dcb8;border-radius:24px;padding:10px 16px;color:var(--brown);cursor:pointer;transition:.15s}
+.chip.on{background:var(--tealbg);border-color:var(--teal);transform:scale(1.05)}
+.chip.shake{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* options */
+.opt{display:flex;align-items:center;gap:14px;background:#fff;border-radius:26px;padding:18px 16px;margin-bottom:14px;font-size:17px;font-weight:700;cursor:pointer;border:3px solid transparent;transition:.15s}
+.opt .L{width:42px;height:42px;border-radius:50%;background:#f6efd9;color:var(--brown2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;font-size:18px}
+.opt small{display:block;font-weight:500;font-size:13px;color:var(--brown2);margin-top:3px}
+.opt.on{background:var(--tealbg);border-color:var(--teal)}.opt.on .L{background:var(--teal);color:#fff}
+/* example */
+.eg{background:#fff8e1;border:2px dashed #d9c48a;border-radius:20px;padding:14px;font-size:14px;line-height:1.7;margin-top:14px}
+.eg b{color:var(--pinkd)}
+.cnt{text-align:right;font-size:12px;color:#b3a98f;margin-top:4px}
+/* proposals */
+.prop{background:#fff;border-radius:26px;padding:18px;margin-bottom:16px;border:3px solid transparent;cursor:pointer;transition:.15s;position:relative}
+.prop.on{background:var(--tealbg);border-color:var(--teal)}
+.prop .who{font-size:13px;font-weight:700;color:var(--brown2);display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.prop .who span{background:#f6efd9;border-radius:12px;padding:2px 10px}
+.prop h3{font-size:17px;line-height:1.5;margin-bottom:6px}
+.prop p{margin:0;font-size:14px;line-height:1.7;color:var(--brown2)}
+.prop .ck{position:absolute;right:14px;top:14px;width:28px;height:28px;border-radius:50%;border:3px solid #e6dcb8;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+.prop.on .ck{background:var(--teal);border-color:var(--teal)}
+/* upload */
+.up{border:3px dashed #d9c48a;border-radius:22px;height:120px;display:flex;align-items:center;justify-content:center;color:var(--brown2);font-weight:700;cursor:pointer;background:#fffaf0;overflow:hidden}
+.up img{width:100%;height:100%;object-fit:cover}
+.mini{background:#f6efd9;border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.6;margin-bottom:10px}
+.mini b{display:block;font-size:12px;color:var(--pinkd);margin-bottom:2px}
+/* certificate */
+.cert{background:#fffdf5;border-radius:6px;padding:26px 22px 22px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.18);border:1px solid #ece3c3;background-image:linear-gradient(#f4ecd0 1px,transparent 1px);background-size:100% 28px}
+.cert::before,.cert::after{content:"";position:absolute;left:0;right:0;height:10px;background:radial-gradient(circle at 8px 0,var(--cream) 6px,transparent 7px) 0 0/16px 10px}
+.cert::before{top:-1px}.cert::after{bottom:-1px;transform:scaleY(-1)}
+.cert .org{text-align:center;font-size:12px;letter-spacing:3px;color:var(--brown2);font-weight:700}
+.cert .en{text-align:center;font-size:10px;letter-spacing:2px;color:#b3a98f;margin:2px 0 14px}
+.cert h2{text-align:center;font-size:22px;margin-bottom:6px}
+.cert .no{text-align:center;font-size:13px;color:var(--brown2);margin-bottom:16px}
+.cert .no b{color:var(--pinkd);font-size:15px}
+.sec{margin-bottom:14px;background:rgba(255,255,255,.85);padding:2px 0}
+.sec .t{font-size:12px;font-weight:800;color:#FEB41F;letter-spacing:1px}
+.sec .c{font-size:15px;line-height:1.7;margin-top:2px}
+.sec .by{font-size:12px;color:var(--brown2)}
+.sec img{width:100%;border-radius:14px;margin-top:8px;max-height:200px;object-fit:cover}
+.stamp{display:inline-block;border:3px solid var(--pinkd);color:var(--pinkd);font-weight:900;padding:6px 14px;border-radius:10px;transform:rotate(-8deg);letter-spacing:2px;font-size:15px;animation:stp .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stp{from{transform:rotate(-8deg) scale(3);opacity:0}}
+.tiny{font-size:12px;color:#a8997a;text-align:center;margin:14px 0}
+.big{font-size:60px;text-align:center}
+.reveal{background:linear-gradient(135deg,#d6f5ee,#fde4e8);border-radius:22px;padding:18px;text-align:center;margin-top:14px;animation:stp .5s}
+.toast{position:absolute;left:50%;top:70px;transform:translate(-50%,-30px);background:var(--brown);color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;font-weight:700;z-index:20;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.steps{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.steps i{width:22px;height:6px;border-radius:4px;background:#e6dcb8}.steps i.on{background:var(--teal)}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="toast" id="toast"></div>
+
+<!-- 0 welcome -->
+<section class="screen" id="s0">
+ <div class="welcome">
+  <svg class="house" viewBox="0 0 190 150" aria-hidden="true">
+   <ellipse cx="95" cy="142" rx="70" ry="5" fill="#e8dfc4"/>
+   <rect x="42" y="14" width="20" height="32" rx="3" fill="#f59a8b"/>
+   <path d="M95 14 L178 78 L12 78Z" fill="#f8df72" stroke="#ecd05a" stroke-width="2" stroke-linejoin="round"/>
+   <g fill="#fffaf0"><circle cx="95" cy="46" r="4.5"/><circle cx="72" cy="64" r="4"/><circle cx="118" cy="64" r="4"/><circle cx="50" cy="72" r="3.5"/><circle cx="140" cy="72" r="3.5"/></g>
+   <path d="M26 78 H164 L163 136 H27Z" fill="#cfe8d5"/>
+   <circle cx="62" cy="104" r="14" fill="#fff6d6" stroke="#fff" stroke-width="3"/>
+   <path d="M62 90V118M48 104H76" stroke="#9fd0ee" stroke-width="3" stroke-linecap="round"/>
+   <path d="M118 136 L118 108 Q118 94 132 94 Q146 94 146 108 L146 136Z" fill="#b5846a"/>
+   <circle cx="139" cy="116" r="2" fill="#f8df72"/>
+  </svg>
+  <div class="ribbon">周末交换实验</div>
+  <h2>寄出你的一个周末<br>领取一个陌生人的周末</h2>
+  <p>北辰青年 · 有趣人类实验室<br>把你喜欢的周末小事送给陌生人，<br>也去体验一个不太像自己的周末。</p>
+  <div style="width:100%;max-width:300px"><button class="btn" onclick="go(1)">开始实验</button></div>
+  <div class="hint">全程约 3 分钟 ✨</div>
+ </div>
+</section>
+
+<!-- 1 register -->
+<section class="screen" id="s1">
+ <div class="steps" data-step="1"></div>
+ <div class="sub">填写基本信息，完成注册。</div>
+ <div class="card">
+  <label>昵称</label><input class="inp" id="nick" maxlength="12" placeholder="告诉大家怎么称呼你">
+  <label>性别</label>
+  <div class="seg" id="gender"><button data-v="女">女</button><button data-v="男">男</button><button data-v="其他">其他</button></div>
+  <label>联系方式（微信号）</label><input class="inp" id="wx" placeholder="仅在双方都想认识时公开">
+  <div class="two">
+   <div><label>MBTI</label><select id="mbti"><option value="">请选择</option></select></div>
+   <div><label>星座</label><select id="zodiac"><option value="">请选择</option></select></div>
+  </div>
+ </div>
+ <div class="tiny">不填的话就随机分配一个昵称</div>
+ <div class="foot"><button class="btn main" onclick="submitReg()">下一步</button></div>
+</section>
+
+<!-- 2 keywords -->
+<section class="screen" id="s2">
+ <div class="steps" data-step="2"></div>
+ <div class="card"><div class="prog"><span>🍃 周末画像</span><span class="tag" id="kc">0/3</span></div><div class="bar"><i id="kbar"></i></div></div>
+ <div class="q">你的周末，通常是什么样子的？</div>
+ <div class="sub">请选择最符合你的 3 个关键词（多选）</div>
+ <div class="chips" id="chips"></div>
+ <div class="foot"><button class="btn" onclick="go(1)">上一步</button><button class="btn main" id="k-next" disabled onclick="go(3)">下一步</button></div>
+</section>
+
+<!-- 3 mode -->
+<section class="screen" id="s3">
+ <div class="steps" data-step="3"></div>
+ <div class="q">这个周末，你想体验怎样的生活？</div>
+ <div class="sub">单选 · 决定 AI 为你匹配怎样的周末</div>
+ <div id="modes"></div>
+ <div class="foot"><button class="btn" onclick="go(2)">上一步</button><button class="btn main" id="m-next" disabled onclick="go(4)">下一步</button></div>
+ <div class="wave"><div></div><span class="boat">⛵</span></div>
+</section>
+
+<!-- 4 send -->
+<section class="screen" id="s4">
+ <div class="steps" data-step="4"></div>
+ <div class="q">寄出你的一个周末 💌</div>
+ <div class="sub">分享一件你亲自体验过、很喜欢的周末小事。哪怕再普通、再奇怪都没关系，只要它真的让你感到快乐。</div>
+ <div class="card">
+  <label style="margin-top:0">我想送给陌生人的周末是：</label>
+  <textarea id="sendA" rows="3" maxlength="60" placeholder="例如：去超市买一种自己从来没吃过的水果，回家研究怎么吃它。"></textarea>
+  <div class="cnt"><span id="ca">0</span>/60</div>
+  <label>因为：</label>
+  <textarea id="sendB" rows="4" maxlength="120" placeholder="说说它为什么让你快乐…"></textarea>
+  <div class="cnt"><span id="cb">0</span>/120</div>
+ </div>
+ <div class="eg"><b>参考 ——</b><br>我想送给陌生人的周末是：去超市买一种自己从来没吃过的水果，回家研究怎么吃它。<br>因为：我发现长大以后，连逛超市都有了固定路线，买来买去都是那几样东西。偶尔花十几块钱，就能体验一次人生第一次，感觉很赚。</div>
+ <div class="tiny">小提示：尽可能分享一件陌生人也能独立完成、无需太多准备的小事。</div>
+ <div class="foot flow"><button class="btn" type="button" onclick="go(3)">上一步</button><button class="btn main" type="button" id="s-next" onclick="sendWk()">下一步</button></div>
+</section>
+
+<!-- 5 receive -->
+<section class="screen" id="s5">
+ <div class="steps" data-step="5"></div>
+ <div class="q">你收到了 3 份来自陌生人的周末！</div>
+ <div class="sub">选一个你喜欢的，去体验看看吧。也可以都选 —— 已领取 <b id="pc">0</b> 份周末提案</div>
+ <div id="props"></div>
+ <div class="foot flow"><button class="btn" type="button" onclick="go(4)">上一步</button><button class="btn main" type="button" id="p-next" onclick="toExp()">去体验</button></div>
+</section>
+
+<!-- 6 experience -->
+<section class="screen" id="s6">
+ <div class="steps" data-step="6"></div>
+ <div class="q">体验过后，回来记录一下 📝</div>
+ <div class="sub">完成周末行动后，填写你的发现和感受，系统会为你生成一份交换凭证。</div>
+ <div class="card">
+  <div class="mini"><b>你选择体验的周末</b><span id="chosenTxt"></span></div>
+  <div id="tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>
+  <label style="margin-top:6px">你的行动记录（必填）</label>
+  <textarea id="rec" rows="5" maxlength="200" placeholder="你做了什么？发现了什么？有什么感受？"></textarea>
+  <div class="cnt"><span id="cr">0</span>/200</div>
+  <label>上传一张图片（选填）</label>
+  <label class="up" id="upbox" style="margin:0">📷 点击上传<input type="file" accept="image/*" id="file" hidden></label>
+ </div>
+ <div class="foot flow"><button class="btn" type="button" onclick="go(5)">上一步</button><button class="btn main" type="button" id="r-next" onclick="makeCert()">领取交换凭证</button></div>
+</section>
+
+<!-- 7 certificate -->
+<section class="screen" id="s7">
+ <div class="steps" data-step="7"></div>
+ <div class="cert" id="cert">
+  <div class="org">北辰青年 · 有趣人类实验室</div>
+  <div class="en">WEEKEND EXCHANGE CERTIFICATE</div>
+  <h2 id="cName"></h2>
+  <div class="no">No. <b id="cNo"></b> · <span id="cDate"></span></div>
+  <div class="sec"><div class="t">01 / 你寄出的周末</div><div class="c" id="c1"></div></div>
+  <div class="sec"><div class="t">02 / 你收到的周末</div><div class="c" id="c2"></div><div class="by" id="c2b"></div></div>
+  <div class="sec"><div class="t">03 / 你的行动记录</div><div class="c" id="c3"></div><div id="c3i"></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
+   <div><span class="stamp">交换成功<br>EXCHANGED</span></div>
+   <div style="font-size:13px;color:var(--brown2);text-align:right;line-height:1.6;font-weight:700">这个周末，<br>我体验了另一个人的生活。</div>
+  </div>
+ </div>
+ <div class="tiny">* 这份交换凭证，你和原提案人都会看到。</div>
+ <div class="foot flow"><button class="btn main" type="button" onclick="go(8)">给对方留个言</button></div>
+</section>
+
+<!-- 8 message -->
+<section class="screen" id="s8">
+ <div class="steps" data-step="8"></div>
+ <div class="big">🍾</div>
+ <div class="q" style="text-align:center">给周末的原主人留个言吧！</div>
+ <div class="sub" style="text-align:center">这个周末，有一个陌生人的生活提案，真实地参与了你的生活。有没有什么话想对 TA 说？</div>
+ <div class="card">
+  <textarea id="msg" rows="4" maxlength="100" placeholder="嗨，谢谢你送给我的这个周末……"></textarea>
+  <div class="cnt"><span id="cm">0</span>/100</div>
+  <button class="btn pk" id="know" style="margin-top:12px" onclick="toggleKnow()">🤝 我也想认识这个周末的原主人</button>
+  <div class="tiny" style="margin-bottom:0">只有当对方也同意认识你时，系统才会向双方公开彼此预先授权的联系方式。</div>
+ </div>
+ <div id="result"></div>
+ <div class="foot"><button class="btn" onclick="go(7)">看凭证</button><button class="btn main" onclick="sendMsg()">寄出留言</button></div>
+</section>
+
+<!-- 9 end -->
+<section class="screen" id="s9">
+ <div class="welcome">
+  <div class="big">🏝️</div>
+  <div class="ribbon" style="font-size:22px">实验完成</div>
+  <h2>谢谢你，<span id="endName"></span></h2>
+  <p id="endTip">你的周末已经漂向远方，期待它也被某个陌生人打开。</p>
+  <div id="endReveal" style="width:100%"></div>
+  <div style="width:100%;max-width:300px;margin-top:10px"><button class="btn" onclick="reset()">再玩一次</button></div>
+ </div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const S={nick:'',gender:'',wx:'',mbti:'',zodiac:'',kw:[],mode:'',a:'',b:'',picked:[],cur:null,rec:'',img:'',msg:'',know:false};
+const MB=['INFP','INFJ','INTP','INTJ','ENFP','ENFJ','ENTP','ENTJ','ISFP','ISFJ','ISTP','ISTJ','ESFP','ESFJ','ESTP','ESTJ'];
+const ZD=['白羊座','金牛座','双子座','巨蟹座','狮子座','处女座','天秤座','天蝎座','射手座','摩羯座','水瓶座','双鱼座'];
+MB.forEach(v=>$('#mbti').add(new Option(v,v)));ZD.forEach(v=>$('#zodiac').add(new Option(v,v)));
+const KW=['宅家充电','户外运动','补觉回血','探索城市','朋友聚会','独处放空','吃吃喝喝','动手创造','学习充电','漫无目的','疯狂刷手机','亲近自然','文化艺术','陪伴家人','兼职加班'];
+const MODES=[['like','跟我很像','看看同频的人怎么过周末','🪞'],['diff','反差很大','体验一种不太像自己的生活','🎢'],['any','都可以','随机打开一个周末盲盒','🎁']];
+const POOL=[
+ {u:'一颗土豆',m:'INFP',z:'双鱼座',t:'去花店用20块钱，给自己配一束花。',w:'以前总觉得花是要等别人送的。后来发现自己挑花、剪枝、找瓶子的过程，本身就很好玩。',k:['独处放空','亲近自然','动手创造']},
+ {u:'阿岛',m:'ENTP',z:'射手座',t:'带一本书去一家从没去过的早餐店，慢慢吃完早餐。',w:'工作日吃早餐像加油，周末我想把它吃成一顿正经的饭。',k:['吃吃喝喝','探索城市','学习充电']},
+ {u:'不想起床',m:'ISFJ',z:'摩羯座',t:'打开地图，以家为圆心，去找方圆3公里内一家没去过的小店。',w:'住在这里三年了，才发现自己真正认识的地方只有公司和家。',k:['探索城市','漫无目的','补觉回血']},
+ {u:'周六野人',m:'ESFP',z:'白羊座',t:'约上朋友去公园野餐，只带三样食物，其余现场交换。',w:'东西不多反而聊得更多，最后每个人都吃到了没想到的味道。',k:['朋友聚会','户外运动','吃吃喝喝']},
+ {u:'慢半拍',m:'INTJ',z:'处女座',t:'去一家没去过的展馆，只认真看三件展品，看完就走。',w:'以前总想一次看完，其实只看三件，反而每一件都记得住。',k:['文化艺术','独处放空','学习充电']},
+ {u:'小满',m:'ENFJ',z:'巨蟹座',t:'给家里人做一顿从没做过的菜，让他们打分。',w:'平时都是被照顾的那个，难得当一次主厨，意外地有成就感。',k:['陪伴家人','动手创造','吃吃喝喝']}
+];
+let certNo=Math.floor(Math.random()*180)+1;
+const NAMES=['小鱼','大橘','橡果','布丁','云朵','酸奶','团子','阿森'];
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+let curS=0;
+function go(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));const el=$('#s'+n);el.classList.add('on');el.scrollTop=0;curS=n;
+ if(n===5)buildProps();if(n===6)buildExp();
+}
+document.querySelectorAll('.steps').forEach(e=>{const n=+e.dataset.step;e.innerHTML=Array.from({length:8},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')});
+// trees
+const tree=(t)=>t==0?'<svg viewBox="0 0 36 42"><circle cx="18" cy="14" r="12" fill="#FEB41F"/><circle cx="18" cy="14" r="4" fill="#fff"/><rect x="16" y="24" width="4" height="16" fill="#FEB41F"/></svg>':
+ t==1?'<svg viewBox="0 0 36 42"><path d="M18 2L32 34H4z" fill="#FEB41F"/><rect x="16" y="32" width="4" height="9" fill="#FEB41F"/></svg>':
+ '<svg viewBox="0 0 36 42"><circle cx="12" cy="14" r="9" fill="#FEB41F"/><circle cx="24" cy="14" r="9" fill="#FEB41F"/><circle cx="18" cy="22" r="9" fill="#FEB41F"/><rect x="16" y="26" width="4" height="14" fill="#FEB41F"/></svg>';
+
+// falling leaves
+['🍂','🍃','✨','🍃'].forEach((c,i)=>{const l=document.createElement('div');l.className='leaf';l.textContent=c;l.style.left=(10+i*25)+'%';l.style.animationDelay=(-i*2.5)+'s';l.style.animationDuration=(8+i*2)+'s';$('#app').insertBefore(l,$('#s0'))});
+// register
+$('#gender').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#gender').children].forEach(x=>x.classList.remove('on'));b.classList.add('on');S.gender=b.dataset.v};
+function submitReg(){
+ S.nick=$('#nick').value.trim()||(NAMES[Math.floor(Math.random()*NAMES.length)]);
+ if(!$('#nick').value.trim())toast('已随机分配昵称：'+S.nick);
+ S.wx=$('#wx').value.trim();S.mbti=$('#mbti').value;S.zodiac=$('#zodiac').value;
+ if(!S.wx){toast('请填写微信号，以便匹配成功后联系');return}
+ if(!S.gender||!S.mbti||!S.zodiac){toast('请把性别、MBTI、星座选一下～');return}
+ go(2)}
+// chips
+$('#chips').innerHTML=KW.map(k=>`<button class="chip" data-k="${k}">${k}</button>`).join('');
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k,i=S.kw.indexOf(k);
+ if(i>=0){S.kw.splice(i,1);b.classList.remove('on')}else if(S.kw.length>=3){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);toast('最多选 3 个关键词哦');return}else{S.kw.push(k);b.classList.add('on')}
+ $('#kc').textContent=S.kw.length+'/3';$('#kbar').style.width=(S.kw.length/3*100)+'%';$('#k-next').disabled=S.kw.length<3};
+// modes
+$('#modes').innerHTML=MODES.map((m,i)=>`<div class="opt" data-m="${m[0]}"><span class="L">${m[3]}</span><div>${m[1]}<small>${m[2]}</small></div></div>`).join('');
+$('#modes').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;document.querySelectorAll('#modes .opt').forEach(x=>x.classList.remove('on'));o.classList.add('on');S.mode=o.dataset.m;$('#m-next').disabled=false};
+// send
+function chk(){S.a=$('#sendA').value.trim();S.b=$('#sendB').value.trim();$('#ca').textContent=$('#sendA').value.length;$('#cb').textContent=$('#sendB').value.length;}
+$('#sendA').addEventListener('input',chk);$('#sendB').addEventListener('input',chk);
+function sendWk(){chk();
+ if(!S.a){toast('先写下你想送出的周末吧～');$('#sendA').focus();return}
+ if(!S.b){toast('再说说它为什么让你快乐～');$('#sendB').focus();return}
+ if(!S.mode)S.mode='any';
+ try{go(5)}catch(err){console.error(err);toast('出了点小问题，请再点一次')}}
+// props
+let props=[];
+function buildProps(){
+ if(props.length&&props._m===S.mode&&props._k===S.kw.join())return;
+ const sc=p=>{const o=p.k.filter(x=>S.kw.includes(x)).length;return S.mode==='like'?-o+Math.random()*.5:S.mode==='diff'?o+Math.random()*.5:Math.random()};
+ props=[...POOL].sort((a,b)=>sc(a)-sc(b)).slice(0,3);props._m=S.mode;props._k=S.kw.join();S.picked=[];
+ $('#props').innerHTML=props.map((p,i)=>`<div class="prop" data-i="${i}"><div class="ck"></div><div class="who">来自 @${p.u} <span>${p.m} · ${p.z}</span></div><h3>${'ABC'[i]}　${p.t}</h3><p>${p.w}</p></div>`).join('');
+ $('#pc').textContent=0;$('#p-next').disabled=true}
+$('#props').onclick=e=>{const c=e.target.closest('.prop');if(!c)return;const i=+c.dataset.i,j=S.picked.indexOf(i);
+ if(j>=0){S.picked.splice(j,1);c.classList.remove('on');c.querySelector('.ck').textContent=''}else{S.picked.push(i);c.classList.add('on');c.querySelector('.ck').textContent='✓'}
+ $('#pc').textContent=S.picked.length;$('#p-next').disabled=!S.picked.length};
+// experience
+function buildExp(){
+ if(S.cur===null||!S.picked.includes(S.cur))S.cur=S.picked[0];
+ $('#tabs').innerHTML=S.picked.length>1?S.picked.map(i=>`<button class="chip ${i===S.cur?'on':''}" data-i="${i}">@${props[i].u}</button>`).join(''):'';
+ $('#chosenTxt').textContent=props[S.cur].t+'（来自 @'+props[S.cur].u+'）'}
+$('#tabs').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.cur=+b.dataset.i;buildExp()};
+$('#rec').addEventListener('input',()=>{S.rec=$('#rec').value.trim();$('#cr').textContent=$('#rec').value.length});
+function toExp(){if(!S.picked.length){toast('先选一份周末提案吧～');return}go(6)}
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.img=r.result;$('#upbox').innerHTML='<img src="'+S.img+'"><input type="file" accept="image/*" id="file" hidden>'};r.readAsDataURL(f)};
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function makeCert(){
+ S.rec=$('#rec').value.trim();
+ if(!S.rec){toast('请先写下你的行动记录～');$('#rec').focus();return}
+ if(!props[S.cur]){toast('请先选择一份周末提案');return}
+ const p=props[S.cur],d=new Date();
+ $('#cName').textContent=S.nick+'的周末交换凭证';
+ $('#cNo').textContent=String(certNo).padStart(4,'0');
+ $('#cDate').textContent=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
+ $('#c1').textContent=S.a;$('#c2').textContent=p.t;$('#c2b').textContent='来自 @'+p.u+' 的周末提案';
+ $('#c3').textContent=S.rec;$('#c3i').innerHTML=S.img?'<img src="'+S.img+'">':'';
+ const st=$('.stamp');st.style.animation='none';st.offsetWidth;st.style.animation='';
+ go(7)}
+// message
+$('#msg').oninput=()=>{S.msg=$('#msg').value.trim();$('#cm').textContent=$('#msg').value.length};
+function toggleKnow(){S.know=!S.know;const b=$('#know');b.textContent=S.know?'💗 已想认识 Ta':'🤝 我也想认识这个周末的原主人';b.classList.toggle('main',S.know);b.classList.toggle('pk',!S.know)}
+function sendMsg(){
+ const p=props[S.cur];$('#endName').textContent=S.nick;
+ let h='';
+ if(S.msg)h+=`<div class="mini" style="text-align:left"><b>你对 @${p.u} 说</b>${esc(S.msg)}</div>`;
+ if(S.know){h+=`<div class="reveal" id="rv">⏳ 已通知 @${p.u}，等待 Ta 的回应…</div>`;
+  setTimeout(()=>{const r=$('#rv');if(r)r.innerHTML=`🎉 <b>双向奔赴！</b><br>@${p.u} 也想认识你<br><span style="font-size:13px;color:var(--brown2)">（演示）Ta 的微信：weekend_${p.u.length}${p.m.toLowerCase()}</span>`},2200)}
+ else h+=`<div class="mini" style="text-align:left">你没有点击【想认识Ta】，联系方式不会被公开。</div>`;
+ $('#endReveal').innerHTML=h;go(9)}
+function reset(){Object.assign(S,{nick:'',gender:'',wx:'',mbti:'',zodiac:'',kw:[],mode:'',a:'',b:'',picked:[],cur:null,rec:'',img:'',msg:'',know:false});
+ document.querySelectorAll('input:not([type=file]),textarea').forEach(e=>e.value='');document.querySelectorAll('select').forEach(e=>e.value='');
+ document.querySelectorAll('.on:not(.screen):not(.toast)').forEach(e=>e.classList.remove('on'));
+ $('#kc').textContent='0/3';$('#kbar').style.width=0;$('#k-next').disabled=true;$('#m-next').disabled=true;
+ $('#upbox').innerHTML='📷 点击上传<input type="file" accept="image/*" id="file" hidden>';$('#file').onchange=null;props=[];certNo++;
+ $('#know').textContent='🤝 我也想认识这个周末的原主人';$('#know').className='btn pk';go(0)}
+document.addEventListener('change',e=>{if(e.target.id==='file'&&e.target!==$('#file')){}});
+$('#upbox').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.img=r.result;$('#upbox').innerHTML='<img src="'+S.img+'"><input type="file" accept="image/*" hidden>'};r.readAsDataURL(f)});
+go(0);
+</script>
+</body>
+</html>
